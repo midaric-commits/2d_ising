@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="2d_ising/2d_ising.vcxproj" Id="c586052a-2f99-4bca-b621-49a56f7b5b0a" />
+</Solution>
