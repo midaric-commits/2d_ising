@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <iostream>
@@ -16,10 +17,7 @@ namespace {
     std::mutex g_io_mutex;
 
     struct NeighborTables {
-        std::vector<int> up;
-        std::vector<int> down;
-        std::vector<int> left;
-        std::vector<int> right;
+        std::vector<std::array<int, 4>> site;
     };
 
     struct Task {
@@ -32,15 +30,19 @@ namespace {
 
     NeighborTables build_neighbors(int L) {
         NeighborTables nb;
-        nb.up.resize(L);
-        nb.down.resize(L);
-        nb.left.resize(L);
-        nb.right.resize(L);
+        const int n_sites = L * L;
+        nb.site.resize(static_cast<size_t>(n_sites));
         for (int i = 0; i < L; ++i) {
-            nb.up[i] = (i == 0) ? (L - 1) : (i - 1);
-            nb.down[i] = (i == L - 1) ? 0 : (i + 1);
-            nb.left[i] = (i == 0) ? (L - 1) : (i - 1);
-            nb.right[i] = (i == L - 1) ? 0 : (i + 1);
+            const int up = (i == 0) ? (L - 1) : (i - 1);
+            const int down = (i == L - 1) ? 0 : (i + 1);
+            for (int j = 0; j < L; ++j) {
+                const int left = (j == 0) ? (L - 1) : (j - 1);
+                const int right = (j == L - 1) ? 0 : (j + 1);
+                const int idx = i * L + j;
+                nb.site[static_cast<size_t>(idx)] = {
+                    up * L + j, down * L + j, i * L + left, i * L + right
+                };
+            }
         }
         return nb;
     }
@@ -57,7 +59,7 @@ namespace {
         std::vector<int> lattice(static_cast<size_t>(n_sites), 1);
 
         std::mt19937_64 rng(seed);
-        std::uniform_int_distribution<int> site_dist(0, L - 1);
+        std::uniform_int_distribution<int> site_dist(0, n_sites - 1);
         std::uniform_real_distribution<double> uni_dist(0.0, 1.0);
 
         // Единоразовый предрасчёт вероятностей принятия для данной температуры T
@@ -85,25 +87,26 @@ namespace {
         for (int step = 0; step < static_configuration; ++step) {
             std::fill(lattice.begin(), lattice.end(), 1);
             long long sum_z = n_sites;
+            double total_energy = -2.0 * J * static_cast<double>(n_sites);
 
             for (int mcs = 0; mcs < max_mcs; ++mcs) {
                 for (int n = 0; n < n_sites; ++n) {
-                    const int i = site_dist(rng);
-                    const int j = site_dist(rng);
-                    const int idx = i * L + j;
-
-                    const int s = lattice[idx];
+                    const int idx = site_dist(rng);
+                    const int s = lattice[static_cast<size_t>(idx)];
+                    const auto& neighbors = nb.site[static_cast<size_t>(idx)];
                     const int sum_nb =
-                        lattice[nb.up[i] * L + j] +
-                        lattice[nb.down[i] * L + j] +
-                        lattice[i * L + nb.left[j]] +
-                        lattice[i * L + nb.right[j]];
+                        lattice[static_cast<size_t>(neighbors[0])] +
+                        lattice[static_cast<size_t>(neighbors[1])] +
+                        lattice[static_cast<size_t>(neighbors[2])] +
+                        lattice[static_cast<size_t>(neighbors[3])];
 
                     const int s_idx = (s > 0) ? 1 : 0;
                     const double p = accept_prob[s_idx][sum_nb + 4];
                     if (p >= 1.0 || uni_dist(rng) < p) {
-                        lattice[idx] = -s;
+                        const double delta_energy = 2.0 * J * static_cast<double>(s * sum_nb);
+                        lattice[static_cast<size_t>(idx)] = -s;
                         sum_z += 2LL * static_cast<long long>(-s);
+                        total_energy += delta_energy;
                     }
                 }
 
@@ -112,7 +115,10 @@ namespace {
                 const double m2 = m * m;
                 const double m4 = m2 * m2;
 
-                auto& out = data_for_file[mcs];
+                auto& out = data_for_file[static_cast<size_t>(mcs)];
+                const double energy_per_spin = total_energy * inv_n_sites;
+                out.e += energy_per_spin;
+                out.e2 += energy_per_spin * energy_per_spin;
                 out.magnetization += m;
                 out.abs_magnetization += abs_m;
                 out.sqr_magnetization += m2;

@@ -80,7 +80,7 @@ namespace {
 
         {
             std::ofstream csv(make_origin_csv_path(L, max_mcs, tag), std::ios_base::trunc);
-            csv << "T;M;abs_M;M2;M4;Chi;U4;L;static_configuration;maxMCS;time_termalization;tag\n";
+            csv << "T;M;abs_M;M2;M4;Chi;U4;L;static_configuration;maxMCS;time_termalization;tag;E;E2\n";
             for (const auto& r : bucket.rows) {
                 csv << std::fixed << std::setprecision(6) << r.T << ";"
                     << std::setprecision(12)
@@ -94,7 +94,9 @@ namespace {
                     << static_configuration << ";"
                     << max_mcs << ";"
                     << time_termalization << ";"
-                    << tag << "\n";
+                    << tag << ";"
+                    << r.E_avr << ";"
+                    << r.E2_avr << "\n";
             }
         }
 
@@ -179,12 +181,14 @@ void Data_work::data_output(
     double sum_M_sqr = 0.0;
     double sum_M_fourth = 0.0;
 
-    std::vector<output_data> normalized(observations);
+    // Keep a normalized copy only when a time-series file is requested.
+    std::vector<output_data> normalized;
+    if (save_time_series) normalized.resize(static_cast<size_t>(observations));
 
     for (int steps = 0; steps < observations; ++steps) {
-        output_data current = data_for_file->at(steps);
+        output_data current = (*data_for_file)[static_cast<size_t>(steps)];
         normalize_data(current, static_configuration);
-        normalized[steps] = current;
+        if (save_time_series) normalized[static_cast<size_t>(steps)] = current;
 
         if (steps < first_observation) continue;
 
