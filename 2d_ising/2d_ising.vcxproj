@@ -146,24 +146,24 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\Desktop\ising_2d-main\config.h" />
-    <ClInclude Include="..\..\..\..\Desktop\ising_2d-main\data_step.h" />
-    <ClInclude Include="..\..\..\..\Desktop\ising_2d-main\data_work.h" />
-    <ClInclude Include="..\..\..\..\Desktop\ising_2d-main\mt64.h" />
-    <ClInclude Include="..\..\..\..\Desktop\ising_2d-main\output_data.h" />
-    <ClInclude Include="..\..\..\..\Desktop\ising_2d-main\spin.h" />
+    <ClInclude Include="config.h" />
+    <ClInclude Include="data_step.h" />
+    <ClInclude Include="data_work.h" />
+    <ClInclude Include="mt64.h" />
+    <ClInclude Include="output_data.h" />
+    <ClInclude Include="spin.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\Desktop\ising_2d-main\data_step.cpp" />
-    <ClCompile Include="..\..\..\..\Desktop\ising_2d-main\data_work.cpp" />
-    <ClCompile Include="..\..\..\..\Desktop\ising_2d-main\main.cpp" />
-    <ClCompile Include="..\..\..\..\Desktop\ising_2d-main\mt19937-64.c" />
+    <ClCompile Include="data_step.cpp" />
+    <ClCompile Include="data_work.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="mt19937-64.c" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\..\Desktop\ising_2d-main\.gitignore" />
-    <None Include="..\..\..\..\Desktop\ising_2d-main\main" />
-    <None Include="..\..\..\..\Desktop\ising_2d-main\nohup.out" />
-    <None Include="..\..\..\..\Desktop\ising_2d-main\README.md" />
+    <None Include=".gitignore" />
+    <None Include="main" />
+    <None Include="nohup.out" />
+    <None Include="\README.md" />
     <None Include="plot_results.py" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
